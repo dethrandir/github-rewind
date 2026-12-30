@@ -11,11 +11,22 @@ try{
  const errors=[],p=await b.newPage({viewport:{width:390,height:844}})
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,100))})
+ await p.addInitScript(()=>{
+  window.Audio=class extends Audio{
+   constructor(...args){super(...args);window.track=this}
+  }
+ })
  const base=process.env.LIVE||'https://rewind.test/'
  if(!process.env.LIVE)await p.route(base+'**',r=>r.fulfill({path:'dist/'+(new URL(r.request().url()).pathname.slice(1)||'index.html')}))
  const commits=Array.from({length:100},(_,i)=>({repository:{full_name:i<90?'tester/an-unusually-long-project-name':'tester/other'},commit:{author:{date:i<60?'2024-12-30T03:00:00+03:00':'2024-12-01T19:00:00+03:00'}}}))
  const contributions=Array.from({length:366},(_,i)=>({date:new Date(Date.UTC(2024,0,i+1)).toISOString().slice(0,10),count:i%23===0?0:i%96}))
- await p.route('https://github-contributions-api.jogruber.de/**',r=>r.fulfill({json:{contributions}}))
+ // Hold the first response until playback has demonstrably started.
+ let release
+ const calendar=new Promise(resolve=>{release=resolve})
+ await p.route('https://github-contributions-api.jogruber.de/**',async r=>{
+  await calendar
+  return r.fulfill({json:{contributions}})
+ })
  await p.route('https://api.github.com/**',r=>r.fulfill({json:{items:commits,total_count:r.request().url().includes('merged')?93:104}}))
  await p.goto(base)
  await p.waitForFunction(()=>document.querySelector('#cat').getContext('2d').getImageData(0,0,100,156).data.some(v=>v!==0))
@@ -26,10 +37,16 @@ try{
  const still=await image()
  await p.waitForTimeout(565)
  assert.notEqual(still,await image())
+ assert(!await p.isVisible('#sample'))
  await p.click('[data-lang=en]')
+ assert(!await p.isVisible('#sample'))
  await p.fill('#login','user-with-a-very-long-name-abcdefg')
  await p.selectOption('#year','2024');await p.click('#generate')
+ await p.waitForFunction(()=>window.track.currentTime>.2,null,{timeout:5000})
+ const playhead=await p.evaluate(()=>window.track.currentTime)
+ release()
  await p.waitForSelector('#chapter:visible',{timeout:9000})
+ assert(await p.evaluate(t=>!window.track.paused&&window.track.currentTime>=t,playhead))
  await p.click('#pause')
  await p.click('[data-lang=tr]')
  assert.equal(await p.locator('#current').textContent(),'02')

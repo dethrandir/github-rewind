@@ -9,7 +9,7 @@ for (const [name,dir,f,w] of [['Arcade','@fontsource/press-start-2p','press-star
 }
 licenses+=str('node_modules/three/LICENSE')+str('node_modules/@fortawesome/free-brands-svg-icons/LICENSE.txt')
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true})
-const result=await build({entryPoints:['app.js'],outdir:'dist',bundle:true,assetNames:'[name]',entryNames:'rewind-[hash]',minify:true,metafile:true,target:'es2022',loader:{'.png':'file','.mp3':'file'}})
+const result=await build({entryPoints:['app.js'],outdir:'dist',bundle:true,assetNames:'[name]-[hash]',entryNames:'rewind-[hash]',minify:true,metafile:true,target:'es2022',loader:{'.png':'file','.mp3':'file'}})
 const js=Object.keys(result.metafile.outputs).find(k=>k.endsWith('.js'))
 write('dist/index.html',str('shell.html').replace('/*CSS*/',()=>fonts+str('style.css')).replace('<script>/*JS*/</script>','<script src="./'+js.slice(5)+'"></script>').replace('<!--COPY-->','<!-- GitHub mark from Font Awesome Brands. See notices.txt -->'))
 write('dist/notices.txt',licenses)

@@ -5,7 +5,7 @@ import {translateUI} from './language-ui.js'
 import skyline from './skyline.png'
 import {faGithub} from '@fortawesome/free-brands-svg-icons/faGithub'
 import {icon,logo} from './lettering.js'
-import {user,year,num,period,story,lookup,nowYear} from './data.js'
+import {user,year,num,period,story,lookup,validName,nowYear} from './data.js'
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const art=$('#art'), world=$('#world'),title=logo(nowYear),gh=faGithub.icon
@@ -27,7 +27,9 @@ import {poster} from './poster.js'
 import {mascot} from './cat.js'
 const cat=mascot(art,$('#cat'),reduced)
 let chapters,stats,earned=[],cardVersion=0
-const music=new Audio(song)
+const music=new Audio()
+music.preload="auto"
+music.src=song
 music.volume=.52;music.loop=true
 const effects=atmosphere($('#sky'),reduced)
 const timeline=[...$$('#tracks button')],copy=$('#chapter .copy'),dialog=$('dialog')
@@ -65,9 +67,15 @@ async function share(){
  await download();toast(t('Paylaşmak için kartın PNG olarak indirildi.','Your card was saved as a PNG.'))
 }
 function audio(){
- music.loop=!outro
- if((playing||outro)&&sound&&!document.hidden)music.play().catch(e=>{if(e.name!=='AbortError')toast(t('Tarayıcı sesi oynatamadı.','Your browser could not play the audio.'))})
- else music.pause()
+ // Let the last chapter finish without looping back to the opening beat.
+ music.loop=!outro&&index!==6
+ if(!(loadingMusic||playing||outro)||!sound||document.hidden){
+  music.pause()
+  return
+ }
+ if(music.paused&&!music.ended)music.play().catch(e=>{
+  if(e.name!=='AbortError')toast(t('Tarayıcı sesi oynatamadı.','Your browser could not play the audio.'))
+ })
 }
 function toggle(value){
  playing=value&&index>0&&index<7
@@ -75,8 +83,8 @@ function toggle(value){
  btn('#pause',playing?'pause':'play',playing?t('Duraklat','Pause'):t('Devam et','Resume'))
  audio()
 }
-let outro=false
-music.ontimeupdate=()=>{if(outro&&music.currentTime>59.88){music.pause();outro=false}}
+let outro=false,loadingMusic=false
+music.onended=()=>{outro=false}
 function render(n,auto=false){
  if(!chapters||n<0||n>7||dialog.open)return
  const forward=n>index
@@ -117,8 +125,8 @@ function render(n,auto=false){
  }
  $('#about').hidden=n!==1&&n!==5
  model.set(story?n:0,detail||'')
- outro=n===7&&auto&&music.currentTime>53&&sound
- if(n===0||n===7&&!outro)music.currentTime=0
+ outro=n===7&&auto&&sound&&!music.ended&&music.duration-music.currentTime<7
+ if((n===0||n===7&&!outro)&&music.currentTime)music.currentTime=0
  toggle(auto)
  if(!reduced&&n){
    const node=story?copy:$('#end')
@@ -129,7 +137,7 @@ function render(n,auto=false){
  }
  effects.draw(performance.now(),n)
 }
-function start(){music.currentTime=0;render(1,true)}
+function start(){if(music.currentTime)music.currentTime=0;render(1,true)}
 function change(d){render(index===7&&d===1?0:index+d,playing||index===0)}
 function playKey(){if(index===0||index===7)start();else toggle(!playing)}
 function showCard(source=false){
@@ -278,7 +286,9 @@ async function generate(auto=true){
  for(const el of form.elements)el.disabled=true
  $('#problem').textContent=''
  $('#generate').textContent=t('Yükleniyor…','Loading…')
- if(auto&&sound){music.play().catch(()=>{});music.pause()}
+ // Start inside the trusted submit gesture, before waiting for GitHub.
+ loadingMusic=auto&&validName(login)&&y>=2008&&y<=nowYear
+ if(loadingMusic)audio()
  try{
   const data=await lookup(login,y)
   stats=data
@@ -292,8 +302,12 @@ async function generate(auto=true){
   $('#welcome').hidden=form.hidden=true
   $('footer').hidden=$('#playControls').hidden=false
   world.classList.remove('home')
-  render(0);if(auto)start()
+  loadingMusic=false
+  render(auto?1:0,auto)
  }catch(e){
+  loadingMusic=false
+  audio()
+  music.currentTime=0
   $('#problem').textContent=e instanceof TypeError||e.name==='TimeoutError'?t('Bağlantı kurulamadı. Biraz sonra tekrar dene.','Could not connect. Try again in a moment.'):e.message
   nameField.focus()
  }finally{

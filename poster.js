@@ -1,3 +1,4 @@
+import {shootingStar} from './meteor.js'
 import {layout} from './sprites/layout.js'
 import {stamp} from './medals.js'
 import {t,locale,contributions,plural} from './locale.js'
@@ -14,6 +15,7 @@ export function poster(art,logo,gh,badge,sprite){
  box(0,0,800,1000,ink)
  g.drawImage(art,-69,0,903,508)
  const {x,y,w,h}=layout
+ g.save();g.translate(-69,0);shootingStar(g,903,508,505);g.restore()
  g.imageSmoothingEnabled=false
  g.drawImage(sprite,0,0,w,h,-69+x*903/1672,y*508/941,w*4*903/1672,h*4*508/941)
  g.imageSmoothingEnabled=true

@@ -1,7 +1,8 @@
+import {shootingStar} from './meteor.js'
 // Time-based particles drawn independently from the image and scene camera.
 export function atmosphere(canvas,reduced){
  const c=canvas.getContext('2d')
- let w,h,frame=0
+ let w,h,frame=0,firstFrame
  let seed=2026
  function random(){seed=seed*16807%2147483647;return seed/2147483647}
  const stars=Array.from({length:104},()=>[random(),random(),random(),random()])
@@ -31,6 +32,8 @@ export function atmosphere(canvas,reduced){
    c.fillRect(x1,y1,s,s)
    if(z>.4&&k>.82){c.fillRect(x1-2*s,y1,5*s,s);c.fillRect(x1,y1-2*s,s,5*s)}
   }
+  firstFrame??=t
+  if(!reduced)shootingStar(c,w,h,t-firstFrame-440)
   if(!reduced)for(const [x,y,k,f] of dust){
    const v=(y+t*.000035*(1+f))%1,s=k>.6?3:2
    const u=Math.round((x+.036*Math.sin(v*7+k*8))*w),b=Math.round(h*(1-v))
