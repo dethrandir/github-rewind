@@ -1,11 +1,15 @@
+import {badges} from './badges.js'
+import {medal} from './medals.js'
+import {t,lang,locale,setLang,contributions} from './locale.js'
+import {translateUI} from './language-ui.js'
+import skyline from './skyline.png'
 import {faGithub} from '@fortawesome/free-brands-svg-icons/faGithub'
 import {icon,logo} from './lettering.js'
-import dusk from './dusk.png'
 import {user,year,num,period,story,lookup,nowYear} from './data.js'
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const art=$('#art'), world=$('#world'),title=logo(nowYear),gh=faGithub.icon
-art.src=dusk
+art.src=skyline
 $('#player').innerHTML='<svg viewBox="0 0 '+gh[0]+' '+gh[1]+'" fill="currentColor"><path d="'+gh[4]+'"/></svg><span>GitHub Rewind</span>'
 $('#logo').append(title)
 const btn=(s,i,label,big=false)=> $$(s).forEach(el=>{
@@ -13,16 +17,6 @@ const btn=(s,i,label,big=false)=> $$(s).forEach(el=>{
  el.setAttribute('aria-label',label)
  if(!big)el.title=label
 })
-btn('#start','play','Başlat',true)
-btn('.cardBtn','card','Yıl kartım',true)
-btn('.download','download','PNG indir',true)
-btn('#share','share','Paylaş',true)
-btn('#replay','replay','Baştan oynat',true)
-btn('#close','close','Kapat')
-btn('#audio','sound','Sesi kapat')
-btn('#full','full','Tam ekran')
-btn('#back','arrow','Önceki bölüm')
-btn('#next','arrow','Sonraki bölüm')
 $('#back').disabled=true;$('#pause').hidden=true
 $('#current').textContent='01'
 $('#tracks').innerHTML=Array.from({length:8},(_,i)=>'<button aria-label="'+(i+1)+'. bölüme git" style="--p:'+(i===0?1:0)+'"></button>').join('')
@@ -32,7 +26,7 @@ import {atmosphere} from './effects.js'
 import {poster} from './poster.js'
 import {mascot} from './cat.js'
 const cat=mascot(art,$('#cat'),reduced)
-let chapters
+let chapters,stats,earned=[],cardVersion=0
 const music=new Audio(song)
 music.volume=.52;music.loop=true
 const effects=atmosphere($('#sky'),reduced)
@@ -43,9 +37,13 @@ const duration=9400
 function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;toastTimer=setTimeout(()=>$('#toast').textContent='',3000)}
 let filename,cardReady
 function buildCard(){
+ const generation=++cardVersion
+ const feature=earned.find(b=>b.id==='night-owl'||b.id==='early-riser'||b.id==='repo-focus'||b.id==='repo-solo')||earned[0]
  filename=user+"-rewind-"+year+".png"
- cardReady=Promise.all([art.decode(),document.fonts.load('400 24px Arcade'),document.fonts.load('700 24px Space'),document.fonts.load('700 24px Mono')]).then(()=>new Promise(resolve=>{
- poster(art,$("#logo canvas"),gh).toBlob(b=>{
+ cardReady=Promise.all([art.decode(),cat.sprite.decode(),document.fonts.load('400 24px Arcade'),document.fonts.load('700 24px Space'),document.fonts.load('700 24px Mono')]).then(()=>new Promise(resolve=>{
+ poster(art,$("#logo canvas"),gh,feature,cat.sprite).toBlob(b=>{
+   if(generation!==cardVersion){resolve();return}
+   if(posterURL)URL.revokeObjectURL(posterURL)
    posterBlob=b;posterURL=URL.createObjectURL(b)
    $('#preview').src=$('#poster img').src=posterURL;resolve(b)
  },'image/png')
@@ -62,19 +60,19 @@ async function share(){
    try{await navigator.share(payload);return}catch(e){if(e.name==='AbortError')return}
  }
  if(navigator.clipboard?.write&&window.ClipboardItem){
-  try{await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]);toast('Yıl kartın panoya kopyalandı.');return}catch{}
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]);toast(t('Yıl kartın panoya kopyalandı.','Year card copied to the clipboard.'));return}catch{}
  }
- await download();toast('Paylaşmak için kartın PNG olarak indirildi.')
+ await download();toast(t('Paylaşmak için kartın PNG olarak indirildi.','Your card was saved as a PNG.'))
 }
 function audio(){
  music.loop=!outro
- if((playing||outro)&&sound&&!document.hidden)music.play().catch(e=>{if(e.name!=='AbortError')toast('Tarayıcı sesi oynatamadı.')})
+ if((playing||outro)&&sound&&!document.hidden)music.play().catch(e=>{if(e.name!=='AbortError')toast(t('Tarayıcı sesi oynatamadı.','Your browser could not play the audio.'))})
  else music.pause()
 }
 function toggle(value){
  playing=value&&index>0&&index<7
  $('#pause').hidden=index===0||index===7
- btn('#pause',playing?'pause':'play',playing?'Duraklat':'Devam et')
+ btn('#pause',playing?'pause':'play',playing?t('Duraklat','Pause'):t('Devam et','Resume'))
  audio()
 }
 let outro=false
@@ -89,7 +87,7 @@ function render(n,auto=false){
  $('#end').hidden=n!==7
  $('#chapter').hidden=!story
  $('#back').disabled=n===0
- btn('#next',n===7?'replay':'arrow',n===7?'Başa dön':'Sonraki bölüm')
+ btn('#next',n===7?'replay':'arrow',n===7?t('Başa dön','Back to start'):t('Sonraki bölüm','Next chapter'))
  $('#current').textContent='0'+(n+1)
  timeline.forEach((b,j)=>{
    b.style.setProperty('--p',j<=n?1:0);b.setAttribute('aria-current',n===j?'step':'false')
@@ -98,7 +96,13 @@ function render(n,auto=false){
  const [label,target,name,body,detail,color,haze]=chapters[n]
  world.style.setProperty('--accent',color||'#ffda54');world.style.setProperty('--haze',haze||'#9632b55e')
  if(story){
-   copy.innerHTML='<div class="label">'+label.toLocaleUpperCase('tr')+'</div><h1><b>'+num(target)+'</b>'+name+'</h1><p>'+body+'</p>'
+   copy.innerHTML='<div class="label">'+label.toLocaleUpperCase(locale())+'</div><h1><b>'+num(target)+'</b>'+name+'</h1><p>'+body+'</p>'
+   const matches=earned.filter(b=>b.chapter===n)
+   if(matches.length){
+    const item=medal(matches[0],matches.length-1)
+    item.onclick=()=>openCollection(n)
+    copy.append(item)
+   }
    copy.querySelector('b').style.setProperty('--digits',num(target).length)
    if(!reduced){
     let then=performance.now(),number=copy.querySelector('b')
@@ -111,7 +115,7 @@ function render(n,auto=false){
     requestAnimationFrame(count)
    }
  }
- $('#about').hidden=n!==1
+ $('#about').hidden=n!==1&&n!==5
  model.set(story?n:0,detail||'')
  outro=n===7&&auto&&music.currentTime>53&&sound
  if(n===0||n===7&&!outro)music.currentTime=0
@@ -129,9 +133,10 @@ function start(){music.currentTime=0;render(1,true)}
 function change(d){render(index===7&&d===1?0:index+d,playing||index===0)}
 function playKey(){if(index===0||index===7)start();else toggle(!playing)}
 function showCard(source=false){
+ $('#collection').hidden=true
  $('#metrics').hidden=!source
  $('#cardView').hidden=source
- $('#modalTitle').textContent=source?'Verilerin kaynağı':'Yıl kartım'
+ $('#modalTitle').textContent=source?t('Verilerin kaynağı','Data sources'):t('Yıl kartım','Year card')
  pausedForDialog=playing
  if(playing)toggle(false)
  dialog.showModal()
@@ -152,16 +157,17 @@ $('#back').onclick=()=>change(-1)
 $('#pause').onclick=playKey
 timeline.forEach((b,j)=>b.onclick=()=>render(j,playing))
 $('#audio').onclick=()=>{
- sound=!sound;btn('#audio',sound?'sound':'mute',sound?'Sesi kapat':'Sesi aç')
+ sound=!sound;btn('#audio',sound?'sound':'mute',sound?t('Sesi kapat','Mute'):t('Sesi aç','Unmute'))
  audio()
 }
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#full').onclick=async()=>{
  try{await (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())}
- catch{toast('Tam ekran bu tarayıcıda kullanılamıyor.')}
+ catch{toast(t('Tam ekran bu tarayıcıda kullanılamıyor.','Full screen is unavailable in this browser.'))}
 }
-document.onfullscreenchange=()=>btn('#full',document.fullscreenElement?'exit':'full',document.fullscreenElement?'Tam ekrandan çık':'Tam ekran')
+document.onfullscreenchange=()=>btn('#full',document.fullscreenElement?'exit':'full',document.fullscreenElement?t('Tam ekrandan çık','Exit full screen'):t('Tam ekran','Full screen'))
 document.onkeydown=e=>{
+ if(e.key===' '&&e.target.closest('#language, .medal, #allBadges'))return
  if(!chapters||dialog.open||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
  if(['ArrowRight','PageDown'].includes(e.key))change(1)
  else if(['ArrowLeft','PageUp'].includes(e.key))change(-1)
@@ -175,7 +181,7 @@ document.onkeydown=e=>{
 }
 let touch
 world.addEventListener('touchstart',e=>{
- touch=dialog.open||e.target.closest('button')?null:e.touches[0]
+ touch=dialog.open||e.target.closest('button,dialog')?null:e.touches[0]
 },{passive:true})
 world.addEventListener('touchend',e=>{
  if(!touch)return
@@ -210,7 +216,60 @@ function setYear(y){
  $('#logo').setAttribute('aria-label','GitHub Rewind '+y)
 }
 yearField.onchange=()=>setYear(yearField.value)
-btn('#generate','play','Yılımı göster',true)
+function openCollection(n){
+ const list=$('#collection')
+ list.replaceChildren()
+ for(const badge of [...earned.filter(b=>b.chapter===n),...earned.filter(b=>b.chapter!==n)]){
+  list.append(medal(badge))
+ }
+ $('#metrics').hidden=$('#cardView').hidden=true
+ list.hidden=false
+ $('#modalTitle').textContent=t('Rozetlerin','Your badges')+' · '+earned.length
+ pausedForDialog=playing
+ if(playing)toggle(false)
+ dialog.showModal()
+ dialog.scrollTop=0
+}
+$('#allBadges').onclick=()=>openCollection(0)
+function refreshRecap(){
+ chapters=story(stats)
+ earned=badges(stats,lang).filter(b=>b.id!=='code-fallback')
+ $('#end h1').innerHTML=t('İşte senin<br><em>'+year+' yılın.</em>','Your year<br><em>in '+year+'.</em>')
+ $('#allBadges').textContent=t('Rozetlerini gör','View badges')+' ('+earned.length+') ›'
+ $('#player').title=t('Başka bir kullanıcı veya yıl seç','Choose another profile or year')
+ $('#range').textContent='@'+user+' · '+period
+ $('#poster img').alt='@'+user+' • '+year+' • '+num(stats.total)+' '+contributions(stats.total)
+ buildCard()
+}
+function language(value,save=false){
+ setLang(value)
+ if(save)try{localStorage.setItem('rewind-language',lang)}catch{}
+ translateUI()
+ const link=new URL(location.href)
+ if(save||stats){
+  link.searchParams.set('lang',lang)
+  history.replaceState(null,'',link)
+ }
+ $('#player').href=$('#another').href='./?lang='+lang
+ $('#problem').textContent=''
+ btn('#start','play',t('Başlat','Start'),true)
+ btn('.cardBtn','card',t('Yıl kartım','Year card'),true)
+ btn('.download','download',t('PNG indir','Save PNG'),true)
+ btn('#share','share',t('Paylaş','Share'),true)
+ btn('#replay','replay',t('Baştan oynat','Replay'),true)
+ btn('#close','close',t('Kapat','Close'))
+ btn('#audio',sound?'sound':'mute',sound?t('Sesi kapat','Mute'):t('Sesi aç','Unmute'))
+ btn('#back','arrow',t('Önceki bölüm','Previous chapter'))
+ document.onfullscreenchange()
+ if(form.matches('[aria-busy=true]'))$('#generate').textContent=t('Yükleniyor…','Loading…')
+ else btn('#generate','play',t('Yılımı göster','Show my year'),true)
+ if(!stats)return
+ const elapsed=clock
+ refreshRecap()
+ render(index,playing)
+ clock=elapsed
+}
+for(const b of $$('#language button'))b.onclick=()=>language(b.dataset.lang,true)
 async function generate(auto=true){
  if(form.matches('[aria-busy=true]'))return
  const login=nameField.value.trim().replace(/^@/,'')
@@ -218,40 +277,36 @@ async function generate(auto=true){
  form.setAttribute('aria-busy','true')
  for(const el of form.elements)el.disabled=true
  $('#problem').textContent=''
- $('#generate').textContent='Yükleniyor…'
+ $('#generate').textContent=t('Yükleniyor…','Loading…')
  if(auto&&sound){music.play().catch(()=>{});music.pause()}
  try{
   const data=await lookup(login,y)
-  chapters=story(data)
+  stats=data
   const url=new URL(location.href)
-  url.search=new URLSearchParams({user,year})
+  url.search=new URLSearchParams({user:data.user,year:data.year,lang})
   history.replaceState(null,'',url)
+  refreshRecap()
   document.title='@'+user+' • GitHub Rewind '+year
   $('#player span').textContent='@'+user
-  $('#player').title='Başka bir kullanıcı veya yıl seç'
-  $('#range').textContent='@'+user+' · '+period
   $('#profile').href='https://github.com/'+user
-  $('#end em').textContent=year+' yılın.'
-  $('#poster img').alt='@'+user+' • '+year+' • '+num(data.total)+' katkı'
   $('#welcome').hidden=form.hidden=true
   $('footer').hidden=$('#playControls').hidden=false
   world.classList.remove('home')
-  buildCard()
   render(0);if(auto)start()
  }catch(e){
-  $('#problem').textContent=e instanceof TypeError||e.name==='TimeoutError'?'Bağlantı kurulamadı. Biraz sonra tekrar dene.':e.message
+  $('#problem').textContent=e instanceof TypeError||e.name==='TimeoutError'?t('Bağlantı kurulamadı. Biraz sonra tekrar dene.','Could not connect. Try again in a moment.'):e.message
   nameField.focus()
  }finally{
   form.removeAttribute('aria-busy')
   for(const el of form.elements)el.disabled=false
-  btn('#generate','play','Yılımı göster',true)
+  btn('#generate','play',t('Yılımı göster','Show my year'),true)
  }
 }
 form.onsubmit=e=>{e.preventDefault();generate()}
 $('#sample').onclick=()=>{nameField.value='dethrandir';yearField.value=2026;setYear(2026);generate()}
 $('#copyLink').onclick=async()=>{
- try{await navigator.clipboard.writeText(location.href);toast('Yılının bağlantısı kopyalandı.')}
- catch{prompt('Bu bağlantıyı paylaşabilirsin',location.href)}
+ try{await navigator.clipboard.writeText(location.href);toast(t('Yılının bağlantısı kopyalandı.','Recap link copied.'))}
+ catch{prompt(t('Bu bağlantıyı paylaşabilirsin','Share this link'),location.href)}
 }
 world.addEventListener('click',e=>{
  if(index||e.target.closest('button,form,a,dialog'))return
@@ -259,6 +314,9 @@ world.addEventListener('click',e=>{
  if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)cat.pet()
 })
 const params=new URLSearchParams(location.search)
+let preferred
+try{preferred=localStorage.getItem('rewind-language')}catch{}
+language(params.get('lang')||preferred||'tr')
 if(params.has('user')){
  nameField.value=params.get('user')
  if(params.has('year'))yearField.value=params.get('year')

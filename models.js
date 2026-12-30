@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {days,months,num,date,peak,topMonth} from './data.js'
+import {t,monthsEN,contributions} from './locale.js'
 const names=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']
 const art={
 3:[
@@ -205,7 +206,7 @@ export function scene(host,info,reduced){
   const j=hit?list[hit.instanceId].idx:-1
   if(j===hover)return
   hover=j;ready=false
-  info.textContent=j<0?caption:idx===1?date(days[j].date)+' · '+days[j].n+' katkı':names[j]+' · '+num(months[j])+' katkı'
+  info.textContent=j<0?caption:idx===1?date(days[j].date)+' · '+num(days[j].n)+' '+contributions(days[j].n):t(names,monthsEN)[j]+' · '+num(months[j])+' '+contributions(months[j])
   draw(performance.now())
  }
  canvas.onpointerdown=e=>{

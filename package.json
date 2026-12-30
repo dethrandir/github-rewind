@@ -4,7 +4,9 @@
   "description": "",
   "scripts": {
     "test": "node --test",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "sprites": "node sprites/draw.mjs",
+    "check:ui": "node ui-check.mjs"
   },
   "keywords": [],
   "author": "",
@@ -18,5 +20,8 @@
     "playwright": "^1.66.1",
     "three": "^0.188.0"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "pngjs": "^7.0.0"
+  }
 }

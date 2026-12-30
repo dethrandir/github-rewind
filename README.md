@@ -23,3 +23,13 @@ Hesapla giriş, erişim anahtarı ve uygulama sunucusu gerekmez. Profil bilgiler
 Node 24 ve npm ile `npm ci`, `npm test`, `npm run build` çalıştır. `dist/` statik sitedir. Yerelde bir HTTP sunucusuyla açılabilir. `npx playwright install chromium` sonrasında `node qa.mjs` canlı verilerle tarayıcı akışını dener. GitHub Pages kaynağı GitHub Actions olarak ayarlanır. Ana dala gelen her değişiklik testten sonra yayımlanır.
 
 Three.js, Font Awesome Brands, Space Grotesk, Press Start 2P ve Space Mono bildirimleri derlemedeki notices.txt dosyasındadır. Özgün manzara ve arka plan plakası Imagegen, müzik Sound ile üretildi. Kedi animasyonu katmanları cat.js içinde çizilir. GitHub ile resmî bağlantısı yoktur.
+
+## Kişiselleştirme ve diller
+
+TR / EN düğmesi açık bölümü, paylaşım kartını ve rozetleri günceller. Dil tercihi tarayıcıda saklanır. Paylaşım bağlantısındaki `lang=en` veya `lang=tr` önceliklidir. [English example](https://dethrandir.github.io/github-rewind/?user=dethrandir&year=2026&lang=en).
+
+`badges.js` içindeki iki dilli kurallar her bölümde eşleşmeleri öncelik sırasına dizer. Aynı türden en güçlü rozet gösterilir. Bölümdeki rozete veya finaldeki rozet düğmesine basarak tüm koleksiyonu açabilirsin. Saat ve depo istatistiklerinde seçilen yılın en yeni **en fazla 100** herkese açık commit’i kullanılır. Saat dilimi için yazarın kayıtlı UTC farkı kullanılır. Yerel saat verisi azsa gece veya sabah rozeti verilmez. Commit mesajları ve e-posta adresleri saklanmaz.
+
+## Piksel animasyonu
+
+`sprites/cat.png` şeffaf bir sprite atlasıdır. Her kare 100 × 156 pikseldir. Soldan sağa ilk 24 kare bekleme, sonraki 12 kare okşama döngüsüdür. Pozlar ve çizim kaynağı `sprites/draw.mjs` içinde. `npm run sprites` atlası yeniden üretir. `npm run build && npm run check:ui` sabit test verileriyle TR/EN yerleşimlerini, animasyona geri dönüşü, rozetleri ve PNG indirmeyi doğrular.

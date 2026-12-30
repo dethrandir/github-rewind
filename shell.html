@@ -16,6 +16,7 @@
   <header>
     <a id="player" href="./" aria-label="Ana sayfa"></a>
     <nav aria-label="Sunum ayarları">
+      <div id="language" role="group"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div>
       <a id="another" href="./" aria-label="Yeni özet" title="Yeni özet"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg><span>Yeni özet</span></a>
       <button id="audio"></button>
       <button id="full"></button>
@@ -39,7 +40,7 @@
       <div class="copy">
         <div class="label">OYUN TAMAMLANDI</div>
         <h1>İşte senin<br><em>yılın.</em></h1>
-        <p>Bu yıl GitHub’da yaptıkların tek bir kartta.</p>
+        <button id="allBadges"></button>
         <div class="actions"><button class="big download"></button><button class="secondary" id="share"></button></div>
         <button class="plain" id="copyLink">Bağlantıyı kopyala</button><button class="plain" id="replay"></button>
       </div>
@@ -53,12 +54,10 @@
   </footer>
   <dialog aria-labelledby="modalTitle"><div id="dialogHead"><h2 id="modalTitle">Yıl kartım</h2><button id="close"></button></div><div id="metrics" hidden>
 <p id="range"></p>
-<p>Günlük katkılar <a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noopener noreferrer">GitHub Contributions API</a> üzerinden gelir. Profilde gösterilen özel katkıların sayıları takvime dahil olabilir.</p>
-<p>Commit ve PR sayıları GitHub’ın herkese açık arama sonuçlarıdır. Takvimle birebir örtüşmez. Arama sınırına ulaşıldığında takvimden başka istatistikler gösterilir.</p>
-<p>Şehirde günler soldan sağa, arkadan öne sıralı. Bir binaya dokunarak o günün katkı sayısını görebilirsin.</p>
+<div class="notes"></div>
 <a id="profile" target="_blank" rel="noopener noreferrer">GitHub profilini aç ↗</a>
 </div>
-<div id="cardView"><img id="preview" alt="Yıl kartı"><button class="big download"></button></div></dialog>
+<div id="collection" hidden></div><div id="cardView"><img id="preview" alt="Yıl kartı"><button class="big download"></button></div></dialog>
   <div id="toast" role="status"></div>
 </div>
 <script>/*JS*/</script>

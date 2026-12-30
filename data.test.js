@@ -37,3 +37,28 @@ test('partial years use the last included day and optional public search',()=>{
 test('invalid or empty activity is never replaced with sample data',()=>{
  for(const a of [[],entries(2023,12,()=>0),entries(2023,3,()=>-1),entries(2023,3,()=>3).slice(1)])assert.throws(()=>analyze('zero',2023,a))
 })
+
+import {commitSample} from './data.js'
+import {setLang} from './locale.js'
+import {badges} from './badges.js'
+test('author-local hour boundaries, Z and missing local times',()=>{
+ const times=['00:00:00+03:00','04:59:59-07:00','05:00:00+03:00','08:59:59.123+0300','09:00:00+02:00','02:00:00Z','01:00:00']
+ const rows=times.map(time=>({repository:{full_name:'org/repo'},commit:{author:{date:'2025-01-03T'+time}}}))
+ assert.deepEqual(commitSample(rows),{size:7,repositories:1,topRepo:'org/repo',topCount:7,timed:5,night:2,morning:2})
+ assert.equal(commitSample([]),null)
+})
+test('near-exclusive repository and late nights yield both personal badges',()=>{
+ const stats=analyze('tester',2025,entries(2025,10,()=>10),{commits:100})
+ stats.sample={size:100,timed:100,night:67,morning:4,topRepo:'org/example',topCount:90}
+ const en=badges(stats,'en')
+ assert.ok(en.find(b=>b.id==='repo-focus').message.includes('90%'))
+ assert.ok(en.find(b=>b.title==='Night owl'))
+ setLang('en')
+ assert.equal(story(stats)[1][4],'January 1 — January 10 2025')
+ setLang('tr')
+ assert.equal(story(stats)[1][4],'1 Ocak — 10 Ocak 2025')
+})
+test('a partially elapsed month with daily contributions is not a completed month',()=>{
+ const stats=analyze('tester',2025,entries(2025,28,()=>1))
+ assert.ok(!badges(stats).some(b=>b.id==='month-everyday'))
+})

@@ -1,5 +1,8 @@
+import {layout} from './sprites/layout.js'
+import {stamp} from './medals.js'
+import {t,locale,contributions,plural} from './locale.js'
 import {days,total,active,streak,num,commits,user,year,period,peak} from './data.js'
-export function poster(art,logo,gh){
+export function poster(art,logo,gh,badge,sprite){
  // Draw at double resolution for sharp text even on high-density screens.
  const a=document.createElement('canvas');a.width=1600;a.height=2000
  const g=a.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
@@ -10,6 +13,10 @@ export function poster(art,logo,gh){
  const gold='#ffda54',light='#decdff',ink='#190e35'
  box(0,0,800,1000,ink)
  g.drawImage(art,-69,0,903,508)
+ const {x,y,w,h}=layout
+ g.imageSmoothingEnabled=false
+ g.drawImage(sprite,0,0,w,h,-69+x*903/1672,y*508/941,w*4*903/1672,h*4*508/941)
+ g.imageSmoothingEnabled=true
  const fade=g.createLinearGradient(0,365,0,508)
  fade.addColorStop(0,'#190e3500');fade.addColorStop(1,ink)
  box(0,365,800,145,fade)
@@ -21,9 +28,16 @@ export function poster(art,logo,gh){
  }
  g.drawImage(logo,46,129,429,205)
  text(num(total),57,555,Math.min(81,411/num(total).length),'Arcade',gold)
- text('katkı',493,553,52)
+ text(contributions(total),493,553,t(52,34))
+ if(badge){
+  const size=Math.min(22,400/badge.title.length)
+  g.font='700 '+size+'px Space'
+  box(57,348,Math.ceil(g.measureText(badge.title).width)+72,51,ink)
+  stamp(g,badge.icon,70,360,3)
+  text(badge.title,110,381,size)
+ }
  box(58,597,684,3,'#56366f')
- ;[commits>0?[num(commits),'commit']:[num(peak.n),'günlük rekor'],[active,'aktif gün'],[streak.length+' gün','en uzun seri']].forEach(([val,l],i)=>{
+ ;[commits>0?[num(commits),t('commit',plural(commits,'commit'))]:[num(peak.n),t('günlük rekor','daily best')],[num(active),t('aktif gün',plural(active,'active day'))],[streak.length+t(' gün',' '+plural(streak.length,'day')),t('en uzun seri','longest streak')]].forEach(([val,l],i)=>{
    let x=161+i*239
    text(val,x,667,Math.min(45,307/String(val).length),'Space','#fff7e8','center')
    text(l,x,705,24,'Space',light,'center')
@@ -35,7 +49,7 @@ export function poster(art,logo,gh){
    const k=n/peak.n*92;const color=n===0?'#3b285d':k<10?'#8043af':k<25?'#ca4cbf':k<50?'#fe709e':k<75?'#ff9159':gold
    box(57+Math.floor(index/7)*13,777+d.getUTCDay()*13,10,10,color)
  })
- text(period.toLocaleUpperCase('tr'),56,928,19,'Mono',light)
+ text(period.toLocaleUpperCase(locale()),56,928,19,'Mono',light)
  text('GITHUB REWIND',743,928,16,'Arcade',gold,'right')
  // A two-colour, stepped foil border.
  for(let [d,size,color] of [[10,5,'#11071f'],[15,4,gold],[21,2,'#fff0bf']]){

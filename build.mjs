@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {rmSync,mkdirSync,readFileSync as read,writeFileSync as write} from 'node:fs'
+import {copyFileSync,rmSync,mkdirSync,readFileSync as read,writeFileSync as write} from 'node:fs'
 const str=p=>read(p,'utf8')
 const uri=(p,t)=>'data:'+t+';base64,'+read(p).toString('base64')
 let fonts='', licenses=''
@@ -13,3 +13,5 @@ const result=await build({entryPoints:['app.js'],outdir:'dist',bundle:true,asset
 const js=Object.keys(result.metafile.outputs).find(k=>k.endsWith('.js'))
 write('dist/index.html',str('shell.html').replace('/*CSS*/',()=>fonts+str('style.css')).replace('<script>/*JS*/</script>','<script src="./'+js.slice(5)+'"></script>').replace('<!--COPY-->','<!-- GitHub mark from Font Awesome Brands. See notices.txt -->'))
 write('dist/notices.txt',licenses)
+
+copyFileSync('dusk.png','dist/dusk.png')
