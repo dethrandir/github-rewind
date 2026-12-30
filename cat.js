@@ -40,9 +40,9 @@ export function mascot(art,canvas,reduced){
    paint(art,collar)
    if(p<1){
     c.globalAlpha=Math.min(1,4*(1-p))
-    const heart=['0110110','1111111','1111111','0111110','0011100','0001000']
+    const heart=['011101110','122212221','123222221','122222221','012222210','001222100','000121000','000010000']
     heart.forEach((r,y)=>[...r].forEach((b,x)=>{
-     if(+b){c.fillStyle=y===0?'#fff6ce':'#ff539a';c.fillRect(1188+x*5,464+y*5-Math.round(88*p),5,5)}
+     if(+b){c.fillStyle=['','#210932','#ffdb54','#fff9da'][b];c.fillRect(1170+x*6,444+y*6-Math.round(83*p),6,6)}
     }))
    }
  }}

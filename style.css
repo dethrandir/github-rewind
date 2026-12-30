@@ -19,7 +19,7 @@ nav,#player,#timeline,#tracks,.actions,#dialogHead{display:flex;align-items:cent
 #player{font:700 clamp(16px,1.35vw,24px) Mono,monospace;gap:13px;text-shadow:0 2px 4px #241444}
 #player svg{height:clamp(31px,2.6vw,46px);width:auto}
 nav{gap:14px}
-nav button,#pause,#close{width:46px;height:46px;background:#170d35ba;border:2px solid #fffbff93;border-radius:10px;box-shadow:0 3px 0 #1107228a}
+#another,nav button,#pause,#close{width:46px;height:46px;background:#170d35ba;border:2px solid #fffbff93;border-radius:10px;box-shadow:0 3px 0 #1107228a}
 nav button:hover:not(:disabled),#pause:hover{background:#381659;border-color:var(--gold)}
 #back svg{transform:rotate(180deg)}
 nav svg{width:22px}
@@ -185,3 +185,13 @@ dialog .download{margin:16px auto 6px;width:100%;height:52px;font-size:17px}
  #welcome{font-size:10px}
  #copyLink{margin-right:1em}
 }
+
+#another{display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;gap:6px;width:auto;padding:0 12px;font:700 14px Mono}
+#another:hover{color:var(--gold);border-color:var(--gold)}
+.home #another{display:none}
+@media(max-width:680px){
+ #another{width:39px;height:39px;padding:0}
+ #another span{display:none}
+ #player span{max-width:calc(88vw - 183px)}
+}
+@media(max-height:530px) and (orientation:landscape){#another{height:36px}}

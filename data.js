@@ -63,7 +63,8 @@ export function story(data){
  const goodPR=prs>0&&merged!=null&&merged<=prs
  const weekend=week[0]+week[6]
  const avg=num(+((total/active).toFixed(1)))
- const consistency=Array.from({length:Math.ceil(days.length/7)},(_,i)=>days.slice(i*7,i*7+7).some(d=>d.n)).filter(Boolean).length
+ const offset=(new Date(days[0].date).getUTCDay()+6)%7
+ const consistency=new Set(days.flatMap((d,i)=>d.n?[Math.floor((i+offset)/7)]:[])).size
  return [
  ['Açılış'],
  ['Katkı şehrin',total,'katkı','<strong>'+active+' gün</strong> boyunca bu şehri inşa ettin. Her blok bir gün. Katkı sayısı arttıkça binalar yükseliyor.',period,'#74fce2','#1569af78'],
