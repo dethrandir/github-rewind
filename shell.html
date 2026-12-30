@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#180b35">
+<meta name="description" content="GitHub yılını 3B bir şehirde keşfet. Kullanıcı adını gir, hikâyeni izle ve yıl kartını paylaş.">
+<meta property="og:image" content="https://dethrandir.github.io/github-rewind/dusk.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23210d38'/%3E%3Cpath fill='%23ffda54' d='M5 8h9v3h-6v10h3v-4h-2v-3h5v10h-9zm12 0h9v9h-3v3h3v4h-4v-5h-2v5h-3zm3 3v4h3v-4z'/%3E%3C/svg%3E">
+<title>GitHub Rewind • GitHub’da bir yılın</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="world" class="home">
+  <img id="art" alt=""><canvas id="cat" aria-hidden="true"></canvas><div id="shade"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header>
+    <a id="player" href="./" aria-label="Ana sayfa"></a>
+    <nav aria-label="Sunum ayarları">
+      <button id="audio"></button>
+      <button id="full"></button>
+    </nav>
+  </header>
+  <main>
+    <section id="intro">
+      <div id="logo" role="img" aria-label="GitHub Rewind"></div>
+      <form id="entry">
+        <div class="fields"><label><span>@</span><input id="login" aria-label="GitHub kullanıcı adı" maxlength="40" placeholder="GitHub kullanıcı adın" autocapitalize="none" spellcheck="false" autocomplete="off" required></label><select id="year" aria-label="Yıl"></select></div>
+        <div class="actions"><button type="submit" class="big" id="generate">Yılımı göster</button><button type="button" id="sample" class="secondary">Örneği izle</button></div>
+        <div id="problem" role="status"></div>
+      </form>
+      <div class="actions" id="playControls" hidden><button id="start" class="big"></button><button class="secondary cardBtn"></button></div>
+    </section>
+    <section id="chapter" hidden>
+      <div class="copy" aria-live="polite"></div>
+      <div id="figure"><div id="model"></div><div id="caption"><span id="detail"></span><button id="about" title="Verilerin kaynağı" aria-label="Verilerin kaynağı" hidden>i</button></div></div>
+    </section>
+    <section id="end" hidden>
+      <div class="copy">
+        <div class="label">OYUN TAMAMLANDI</div>
+        <h1>İşte senin<br><em>yılın.</em></h1>
+        <p>Bu yıl GitHub’da yaptıkların tek bir kartta.</p>
+        <div class="actions"><button class="big download"></button><button class="secondary" id="share"></button></div>
+        <button class="plain" id="copyLink">Bağlantıyı kopyala</button><button class="plain" id="replay"></button>
+      </div>
+      <button id="poster" aria-label="Kartı büyüt"><img alt="GitHub Rewind yıl kartı"></button>
+    </section>
+  </main>
+  <div id="welcome"><span>Yalnızca herkese açık veriler</span><a href="https://github.com/dethrandir/github-rewind" target="_blank" rel="noopener noreferrer">Kaynak kodu ↗</a></div>
+  <footer hidden>
+    <div id="timeline"><button id="pause"></button><span id="current"></span><div id="tracks"></div><span>08</span></div>
+    <nav aria-label="Bölüm değiştir"><button id="back"></button><button id="next"></button></nav>
+  </footer>
+  <dialog aria-labelledby="modalTitle"><div id="dialogHead"><h2 id="modalTitle">Yıl kartım</h2><button id="close"></button></div><div id="metrics" hidden>
+<p id="range"></p>
+<p>Günlük katkılar <a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noopener noreferrer">GitHub Contributions API</a> üzerinden gelir. Profilde gösterilen özel katkıların sayıları takvime dahil olabilir.</p>
+<p>Commit ve PR sayıları GitHub’ın herkese açık arama sonuçlarıdır. Takvimle birebir örtüşmez. Arama sınırına ulaşıldığında takvimden başka istatistikler gösterilir.</p>
+<p>Şehirde günler soldan sağa, arkadan öne sıralı. Bir binaya dokunarak o günün katkı sayısını görebilirsin.</p>
+<a id="profile" target="_blank" rel="noopener noreferrer">GitHub profilini aç ↗</a>
+</div>
+<div id="cardView"><img id="preview" alt="Yıl kartı"><button class="big download"></button></div></dialog>
+  <div id="toast" role="status"></div>
+</div>
+<script>/*JS*/</script>
+<!--COPY-->
+</body></html>

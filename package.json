@@ -1,0 +1,22 @@
+{
+  "name": "github-rewind",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@fontsource/press-start-2p": "^6.0.0",
+    "@fontsource/space-mono": "^6.0.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  },
+  "private": true
+}
